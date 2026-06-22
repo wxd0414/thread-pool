@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>线程池实时监控面板</title>
+    <link rel="stylesheet" href="/css/monitor.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🔧 线程池实时监控面板</h1>
+                <div class="header-info">
+                    <span id="currentTime"></span>
+                    <button id="refreshBtn" class="btn btn-primary">🔄 立即刷新</button>
+                    <label class="auto-refresh">
+                        <input type="checkbox" id="autoRefresh" checked>
+                        自动刷新 (5秒)
+                    </label>
+                </div>
+            </div>
+        </header>
+
+        <!-- 概览卡片 -->
+        <div class="overview-cards">
+            <div class="card overview-card">
+                <div class="card-icon blue">📊</div>
+                <div class="card-content">
+                    <div class="card-title">活跃线程总数</div>
+                    <div class="card-value" id="totalActive">0</div>
+                </div>
+            </div>
+            <div class="card overview-card">
+                <div class="card-icon green">⚡</div>
+                <div class="card-content">
+                    <div class="card-title">总任务数</div>
+                    <div class="card-value" id="totalTasks">0</div>
+                </div>
+            </div>
+            <div class="card overview-card">
+                <div class="card-icon purple">✅</div>
+                <div class="card-content">
+                    <div class="card-title">已完成任务</div>
+                    <div class="card-value" id="totalCompleted">0</div>
+                </div>
+            </div>
+            <div class="card overview-card">
+                <div class="card-icon orange">⚠️</div>
+                <div class="card-content">
+                    <div class="card-title">告警数量</div>
+                    <div class="card-value" id="totalAlerts">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 线程池详情 -->
+        <div class="thread-pools">
+            <!-- IO密集型线程池 -->
+            <div class="pool-section">
+                <div class="section-header">
+                    <h2>🌐 IO密集型线程池</h2>
+                    <span class="pool-name">io-thread-</span>
+                </div>
+                <div class="pool-metrics">
+                    <div class="metric-row">
+                        <div class="metric-item">
+                            <span class="metric-label">核心线程数</span>
+                            <span class="metric-value">8</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">最大线程数</span>
+                            <span class="metric-value">16</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">队列容量</span>
+                            <span class="metric-value">1000</span>
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>活跃度</span>
+                                <span class="progress-text" id="io-active-text">0/8</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="io-active-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>队列使用率</span>
+                                <span class="progress-text" id="io-queue-text">0/1000</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="io-queue-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-detail">
+                        <div class="detail-item">
+                            <span>完成任务数:</span>
+                            <strong id="io-completed">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>总任务数:</span>
+                            <strong id="io-total">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>队列剩余:</span>
+                            <strong id="io-remaining">1000</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPU密集型线程池 -->
+            <div class="pool-section">
+                <div class="section-header">
+                    <h2>💻 CPU密集型线程池</h2>
+                    <span class="pool-name">cpu-thread-</span>
+                </div>
+                <div class="pool-metrics">
+                    <div class="metric-row">
+                        <div class="metric-item">
+                            <span class="metric-label">核心线程数</span>
+                            <span class="metric-value">5</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">最大线程数</span>
+                            <span class="metric-value">8</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">队列容量</span>
+                            <span class="metric-value">200</span>
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>活跃度</span>
+                                <span class="progress-text" id="cpu-active-text">0/5</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cpu-active-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>队列使用率</span>
+                                <span class="progress-text" id="cpu-queue-text">0/200</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="cpu-queue-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-detail">
+                        <div class="detail-item">
+                            <span>完成任务数:</span>
+                            <strong id="cpu-completed">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>总任务数:</span>
+                            <strong id="cpu-total">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>队列剩余:</span>
+                            <strong id="cpu-remaining">200</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 混合型线程池 -->
+            <div class="pool-section">
+                <div class="section-header">
+                    <h2>🔄 混合型线程池</h2>
+                    <span class="pool-name">mixed-thread-</span>
+                </div>
+                <div class="pool-metrics">
+                    <div class="metric-row">
+                        <div class="metric-item">
+                            <span class="metric-label">核心线程数</span>
+                            <span class="metric-value">6</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">最大线程数</span>
+                            <span class="metric-value">12</span>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">队列容量</span>
+                            <span class="metric-value">500</span>
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>活跃度</span>
+                                <span class="progress-text" id="mixed-active-text">0/6</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="mixed-active-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        <div class="progress-item">
+                            <div class="progress-label">
+                                <span>队列使用率</span>
+                                <span class="progress-text" id="mixed-queue-text">0/500</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="mixed-queue-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="metric-detail">
+                        <div class="detail-item">
+                            <span>完成任务数:</span>
+                            <strong id="mixed-completed">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>总任务数:</span>
+                            <strong id="mixed-total">0</strong>
+                        </div>
+                        <div class="detail-item">
+                            <span>队列剩余:</span>
+                            <strong id="mixed-remaining">500</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 告警区域 -->
+        <div class="alerts-section">
+            <h2>🚨 实时告警</h2>
+            <div id="alertsContainer" class="alerts-container">
+                <div class="no-alerts">暂无告警</div>
+            </div>
+        </div>
+
+        <!-- 测试工具 -->
+        <div class="test-tools">
+            <h2>🧪 快速测试</h2>
+            <div class="test-buttons">
+                <button class="btn btn-test" onclick="testIoPool()">测试IO线程池</button>
+                <button class="btn btn-test" onclick="testCpuPool()">测试CPU线程池</button>
+                <button class="btn btn-test" onclick="testMixedPool()">测试混合线程池</button>
+                <button class="btn btn-test btn-async" onclick="testAsync()">测试异步任务</button>
+            </div>
+        </div>
+
+        <!-- 底部信息 -->
+        <footer class="footer">
+            <p>最后更新: <span id="lastUpdate">--</span></p>
+            <p>刷新次数: <span id="refreshCount">0</span></p>
+        </footer>
+    </div>
+
+    <script src="/js/monitor.js"></script>
+</body>
+</html>

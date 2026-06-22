@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: ThreadPool
+
+# ============================================
+# 线程池配置标准 (4核服务器)
+# ============================================
+thread-pool:
+  # ------------------------------------------
+  # IO密集型线程池配置
+  # 适用场景: 文件读写、HTTP请求、数据库操作等
+  # 计算公式: 核心线程数 = CPU核数 × 2 = 4 × 2 = 8
+  # ------------------------------------------
+  io:
+    # 核心线程数(建议: CPU核数 × 2)
+    core-pool-size: 8
+    # 最大线程数(突发流量时使用，建议: CPU核数 × 4)
+    max-pool-size: 16
+    # 任务队列容量(有界队列,防止OOM)
+    queue-capacity: 1000
+    # 空闲线程存活时间(秒)
+    keep-alive-seconds: 60
+    # 线程名称前缀
+    thread-name-prefix: io-thread-
+    # 拒绝策略: caller-runs/abort/discard/discard-oldest
+    rejected-policy: caller-runs
+
+  # ------------------------------------------
+  # CPU密集型线程池配置
+  # 适用场景: 复杂计算、数据加密、压缩解压等
+  # 计算公式: 核心线程数 = CPU核数 + 1 = 4 + 1 = 5
+  # ------------------------------------------
+  cpu:
+    # 核心线程数(建议: CPU核数 + 1)
+    core-pool-size: 5
+    # 最大线程数(建议: CPU核数 × 1.5)
+    max-pool-size: 8
+    # 任务队列容量
+    queue-capacity: 200
+    # 空闲线程存活时间(秒)
+    keep-alive-seconds: 30
+    # 线程名称前缀
+    thread-name-prefix: cpu-thread-
+    # 拒绝策略
+    rejected-policy: abort
+
+  # ------------------------------------------
+  # 混合型线程池配置
+  # 适用场景: 既有CPU计算又有IO操作
+  # 计算公式: 核心线程数 = CPU核数 × 1.5 = 4 × 1.5 = 6
+  # ------------------------------------------
+  mixed:
+    # 核心线程数
+    core-pool-size: 6
+    # 最大线程数(建议: CPU核数 × 3)
+    max-pool-size: 12
+    # 任务队列容量
+    queue-capacity: 500
+    # 空闲线程存活时间(秒)
+    keep-alive-seconds: 60
+    # 线程名称前缀
+    thread-name-prefix: mixed-thread-
+    # 拒绝策略
+    rejected-policy: caller-runs
+
+# ============================================
+# 日志配置
+# ============================================
+logging:
+  level:
+    root: INFO
+    com.example.threadpool: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
